@@ -42,21 +42,10 @@ that's optional, not required for the walkthrough itself.
   while you read/write in between runs. This is deliberately left at the
   repo's real settings rather than sped up, so the NSE values quoted below
   actually match what you'll see.
-- The NSE/KGE values below should be close but not necessarily bit-for-bit —
-  a fixed random seed doesn't guarantee identical results across machines.
-  We tested this directly: swapping numpy/pandas versions on the same
-  machine reproduced results bit-for-bit, so package *version* isn't the
-  cause. The more likely source is the compiled math libraries underneath
-  (BLAS/LAPACK) — these differ by operating system/CPU even when the same
-  package version numbers are installed, so a Windows and a macOS machine
-  can genuinely compute a tiny bit differently even with identical
-  `requirements.txt` versions. For `01439500`, `04296000`, and `07167500`
-  (clean data), expect a match to the 2nd–3rd decimal place across
-  platforms. `06803530` (Step 4) can vary more (we've seen a ~0.02 NSE
-  gap) — its data has a deliberate defect, which makes its calibration
-  landscape noisier and more sensitive to exactly this kind of small
-  numeric difference, so a gap of a few hundredths there isn't a sign of a
-  separate problem.
+- NSE/KGE values in this walkthrough are approximate — you may see slightly
+  different numbers on your machine even with the same code and random
+  seed. Don't worry about matching them exactly; what matters is seeing
+  the same overall patterns.
 
 ---
 
@@ -105,14 +94,13 @@ repo.
 1. Switch to Plan Mode explicitly, then ask: *"Add a KGE metric alongside
    NSE in metrics.py."* Look at the plan it writes before approving it —
    nothing has executed yet at that point.
-2. Approve it, then compute NSE + KGE for `01439500` and `04296000`.
-   You should get two related-but-different numbers per basin (in testing:
-   0.854/0.870 and 0.821/0.853) — a real methods point, not just a coding
-   one: different metrics can tell slightly different stories about the
-   same fit.
+2. Approve it, then compute NSE + KGE for `01439500` and `04296000`. For
+   reference, in testing I got 0.854/0.870 and 0.821/0.853 — a real
+   methods point, not just a coding one: different metrics can tell
+   slightly different stories about the same fit.
 3. Ask Claude to *"extract computing these metrics into a reusable skill,"*
    then calibrate `07167500` for the first time and invoke the new skill on
-   it (in testing: NSE 0.598 / KGE 0.604).
+   it (for reference, I got NSE 0.598 / KGE 0.604).
    **Why this matters:** this is the do-it-once → recognize the pattern →
    extract workflow from the guide, and running the skill on a basin it's
    never touched is the actual test of whether it generalizes — not just a
@@ -122,11 +110,13 @@ repo.
 
 ## Step 4 — Scenario 3: investigating an anomaly (basin `06803530`)
 
-1. Ask Claude to *"calibrate basin 06803530 the same way."* You should see
-   NSE ≈ 0.54 — noticeably worse than the other three (0.60–0.85). Notice
-   that yourself before asking anything else: that gap is suspicious on its
-   own, and it's now cleanly attributable to something other than the PET
-   bug, since that's already fixed.
+1. Ask Claude to *"calibrate basin 06803530 the same way."* You should get
+   an NSE roughly in the mid-0.5s — substantially lower than the other
+   three basins you've already calibrated. Your exact number may vary a
+   bit; what matters is that this basin clearly stands out as worse.
+   Notice that yourself before asking anything else: that gap is
+   suspicious on its own, and it's cleanly attributable to something other
+   than the PET bug, since that's already fixed.
 2. Ask: *"Why would this basin calibrate so much worse than the others?"*
    In testing, a reasonably broad version of this question led straight to
    the right answer — a silent date-misalignment bug in the loader
