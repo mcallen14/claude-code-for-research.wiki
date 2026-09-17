@@ -42,12 +42,15 @@ that's optional, not required for the walkthrough itself.
   while you read/write in between runs. This is deliberately left at the
   repo's real settings rather than sped up, so the NSE values quoted below
   actually match what you'll see.
-- The NSE/KGE values below should match closely but not necessarily bit-for-bit
-  — a fixed random seed doesn't guarantee identical results across machines,
+- The NSE/KGE values below should be close but not necessarily bit-for-bit —
+  a fixed random seed doesn't guarantee identical results across machines,
   since small floating-point differences between numpy/scipy versions can
-  compound through an iterative calibration. Don't be alarmed by a difference
-  in the third decimal place; a difference of several hundredths could mean
-  something else changed (see the note in Step 2).
+  compound through an iterative calibration. For `01439500`, `04296000`, and
+  `07167500` (clean data), expect a match to the 2nd–3rd decimal place.
+  `06803530` (Step 4) can vary more — its data has a deliberate defect, which
+  makes its calibration landscape rougher and more sensitive to exactly this
+  kind of small numeric difference, so a gap of a few hundredths there isn't
+  a sign of a separate problem.
 
 ---
 
