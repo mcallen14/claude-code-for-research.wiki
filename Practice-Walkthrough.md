@@ -43,14 +43,20 @@ that's optional, not required for the walkthrough itself.
   repo's real settings rather than sped up, so the NSE values quoted below
   actually match what you'll see.
 - The NSE/KGE values below should be close but not necessarily bit-for-bit —
-  a fixed random seed doesn't guarantee identical results across machines,
-  since small floating-point differences between numpy/scipy versions can
-  compound through an iterative calibration. For `01439500`, `04296000`, and
-  `07167500` (clean data), expect a match to the 2nd–3rd decimal place.
-  `06803530` (Step 4) can vary more — its data has a deliberate defect, which
-  makes its calibration landscape rougher and more sensitive to exactly this
-  kind of small numeric difference, so a gap of a few hundredths there isn't
-  a sign of a separate problem.
+  a fixed random seed doesn't guarantee identical results across machines.
+  We tested this directly: swapping numpy/pandas versions on the same
+  machine reproduced results bit-for-bit, so package *version* isn't the
+  cause. The more likely source is the compiled math libraries underneath
+  (BLAS/LAPACK) — these differ by operating system/CPU even when the same
+  package version numbers are installed, so a Windows and a macOS machine
+  can genuinely compute a tiny bit differently even with identical
+  `requirements.txt` versions. For `01439500`, `04296000`, and `07167500`
+  (clean data), expect a match to the 2nd–3rd decimal place across
+  platforms. `06803530` (Step 4) can vary more (we've seen a ~0.02 NSE
+  gap) — its data has a deliberate defect, which makes its calibration
+  landscape noisier and more sensitive to exactly this kind of small
+  numeric difference, so a gap of a few hundredths there isn't a sign of a
+  separate problem.
 
 ---
 
