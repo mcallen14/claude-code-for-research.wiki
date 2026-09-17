@@ -1,6 +1,6 @@
 # Claude Code Practice Walkthrough — CAMELS HBV
 
-**Last updated:** 2026-09-16
+**Last updated:** 2026-09-17
 
 Repo: https://github.com/mcallen14/claude-example-camels
 
@@ -42,6 +42,12 @@ that's optional, not required for the walkthrough itself.
   while you read/write in between runs. This is deliberately left at the
   repo's real settings rather than sped up, so the NSE values quoted below
   actually match what you'll see.
+- The NSE/KGE values below should match closely but not necessarily bit-for-bit
+  — a fixed random seed doesn't guarantee identical results across machines,
+  since small floating-point differences between numpy/scipy versions can
+  compound through an iterative calibration. Don't be alarmed by a difference
+  in the third decimal place; a difference of several hundredths could mean
+  something else changed (see the note in Step 2).
 
 ---
 
@@ -92,12 +98,12 @@ repo.
    nothing has executed yet at that point.
 2. Approve it, then compute NSE + KGE for `01439500` and `04296000`.
    You should get two related-but-different numbers per basin (in testing:
-   0.810/0.785 and 0.786/0.792) — a real methods point, not just a coding
+   0.854/0.870 and 0.821/0.853) — a real methods point, not just a coding
    one: different metrics can tell slightly different stories about the
    same fit.
 3. Ask Claude to *"extract computing these metrics into a reusable skill,"*
    then calibrate `07167500` for the first time and invoke the new skill on
-   it.
+   it (in testing: NSE 0.598 / KGE 0.604).
    **Why this matters:** this is the do-it-once → recognize the pattern →
    extract workflow from the guide, and running the skill on a basin it's
    never touched is the actual test of whether it generalizes — not just a
@@ -108,7 +114,7 @@ repo.
 ## Step 4 — Scenario 3: investigating an anomaly (basin `06803530`)
 
 1. Ask Claude to *"calibrate basin 06803530 the same way."* You should see
-   NSE ≈ 0.42 — noticeably worse than the other three (0.57–0.81). Notice
+   NSE ≈ 0.54 — noticeably worse than the other three (0.60–0.85). Notice
    that yourself before asking anything else: that gap is suspicious on its
    own, and it's now cleanly attributable to something other than the PET
    bug, since that's already fixed.
